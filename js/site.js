@@ -1,4 +1,4 @@
-var ADDRESS = 'mc.thisbrownfam.xyz';
+var ADDRESS = 'play.codifyindie.dev';
 // playit only answers to its own name for the server. Minecraft finds it by itself; the status check has to be told.
 var TUNNEL = 'analyzing-continuing.tun.ply.gg:3965';
 
