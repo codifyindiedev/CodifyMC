@@ -1,0 +1,18 @@
+# Makes a release from builds/ whenever builds/version.txt changes.
+name: Release the game
+on:
+  push:
+    branches: [main]
+    paths: [builds/version.txt]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(tr -d '\r\n ' < builds/version.txt)"
+          gh release create "v$v" builds/CodifyMC-windows.zip --target "$GITHUB_SHA" --title "CodifyMC $v" --notes "Unpack the zip and open CodifyMC.exe (64-bit Windows). Windows may warn that it does not know the app yet: choose More info, then Run anyway."
