@@ -1,6 +1,6 @@
 var ADDRESS = 'mc.thisbrownfam.xyz';
-// The port playit gave the server. Minecraft finds it by itself; the status check has to be told.
-var PORT = 3965;
+// playit only answers to its own name for the server. Minecraft finds it by itself; the status check has to be told.
+var TUNNEL = 'analyzing-continuing.tun.ply.gg:3965';
 
 function put(id, text) { var e = document.getElementById(id); if (e) e.textContent = text; }
 
@@ -20,7 +20,7 @@ function show(kind, badge, count) {
 }
 
 function check() {
-  fetch('https://api.mcstatus.io/v2/status/java/' + ADDRESS + ':' + PORT)
+  fetch('https://api.mcstatus.io/v2/status/java/' + TUNNEL)
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
       if (!d.online) { show('off', 'OFFLINE', 'Server offline'); put('status-players', 'Come back a little later.'); put('status-motd', ''); put('status-version', ''); return; }
