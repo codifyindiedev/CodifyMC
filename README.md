@@ -4,7 +4,7 @@ A Minecraft server with seven minigames, mountain parkour and survival worlds, a
 
 - **Website:** https://mc.codifyindie.dev
 - **Server address for Minecraft Java Edition 26.3:** `play.codifyindie.dev`
-- **Game for Windows:** [download the newest release](https://github.com/codifyindiedev/CodifyMC/releases/latest)
+- **Game for Windows and Mac:** [download the newest release](https://github.com/codifyindiedev/CodifyMC/releases/latest)
 
 ![The lobby palace](https://mc.codifyindie.dev/assets/shots/palace.jpg)
 

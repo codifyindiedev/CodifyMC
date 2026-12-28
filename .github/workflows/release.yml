@@ -15,4 +15,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           v="$(tr -d '\r\n ' < builds/version.txt)"
-          gh release create "v$v" builds/CodifyMC-windows.zip --target "$GITHUB_SHA" --title "CodifyMC $v" --notes "Unpack the zip and open CodifyMC.exe (64-bit Windows). Windows may warn that it does not know the app yet: choose More info, then Run anyway."
+          cat > notes.md <<'END'
+          **Windows (64-bit):** unpack `CodifyMC-windows.zip` and open CodifyMC.exe. Windows may warn that it does not know the app yet: choose More info, then Run anyway.
+
+          **Mac (macOS 15 or newer, Apple chips and Intel):** unpack `CodifyMC-mac.zip`, drag CodifyMC into Applications and open it. The first time, macOS says it does not know the app: open System Settings, Privacy & Security, scroll down and press Open Anyway.
+
+          The Mac version is brand new and has not been tried on a real Mac yet. If something does not work, please tell us.
+          END
+          gh release create "v$v" builds/CodifyMC-windows.zip builds/CodifyMC-mac.zip --target "$GITHUB_SHA" --title "CodifyMC $v" --notes-file notes.md
