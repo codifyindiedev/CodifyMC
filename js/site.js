@@ -1,6 +1,4 @@
 var ADDRESS = 'play.codifyindie.dev';
-// playit only answers to its own name for the server. Minecraft finds it by itself; the status check has to be told.
-var TUNNEL = 'analyzing-montenegro.tun.ply.gg:9635';
 
 function put(id, text) { var e = document.getElementById(id); if (e) e.textContent = text; }
 
@@ -20,7 +18,7 @@ function show(kind, badge, count) {
 }
 
 function check() {
-  fetch('https://api.mcstatus.io/v2/status/java/' + TUNNEL)
+  fetch('https://api.mcstatus.io/v2/status/java/' + ADDRESS)
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
       if (!d.online) { show('off', 'OFFLINE', 'Server offline'); put('status-players', 'Come back a little later.'); put('status-motd', ''); put('status-version', ''); return; }
@@ -28,7 +26,7 @@ function check() {
       show('on', 'ONLINE', 'Players online: ' + on);
       put('status-players', on + ' / ' + most + ' players');
       put('status-motd', d.motd ? d.motd.clean : '');
-      put('status-version', d.version ? 'Version: ' + d.version.name_clean : '');
+      put('status-version', 'Version: Java Edition 26.3');
     })
     .catch(function () { show('', 'UNKNOWN', 'Status not available'); put('status-players', 'The status could not be checked.'); });
 }
