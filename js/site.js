@@ -1,6 +1,6 @@
 var ADDRESS = 'play.codifyindie.dev';
 // playit only answers to its own name for the server. Minecraft finds it by itself; the status check has to be told.
-var TUNNEL = 'analyzing-continuing.tun.ply.gg:3965';
+var TUNNEL = 'analyzing-montenegro.tun.ply.gg:9635';
 
 function put(id, text) { var e = document.getElementById(id); if (e) e.textContent = text; }
 
