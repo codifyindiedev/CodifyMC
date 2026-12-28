@@ -1,0 +1,43 @@
+# Opens the Mac game on real Macs at GitHub, as a downloaded app, and writes what happened to the branch mac-seen.
+name: Try the Mac game
+on:
+  push:
+    branches: [mac-test]
+permissions:
+  contents: write
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        os: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Try it
+        run: |
+          mkdir -p try seen && cd try && ditto -x -k ../builds/CodifyMC-mac.zip .
+          exec > >(tee ../seen/said.txt) 2>&1
+          set +e
+          sw_vers; uname -m; lipo -info CodifyMC.app/Contents/MacOS/CodifyMC
+          echo "--- our signature"; codesign -dvvv CodifyMC.app; codesign --verify --deep --strict --verbose=4 CodifyMC.app; echo "verify $?"
+          echo "--- as a download"; ditto CodifyMC.app web.app; xattr -r -w com.apple.quarantine "0083;$(printf %x $(date +%s));Safari;" web.app
+          spctl --assess --type execute -vvv web.app; syspolicy_check distribution web.app 2>&1 | head -30
+          (open web.app; echo "open $?") & sleep 12; screencapture -x ../seen/download.png
+          log show --last 1m --style compact --predicate 'process == "syspolicyd" OR process == "amfid" OR process == "CoreServicesUIAgent"' | grep -i "codify\|web.app\|damaged\|valid\|error" | tail -40
+          pkill CoreServicesUIAgent
+          echo "--- signed by Apple's tool"; ditto CodifyMC.app theirs.app; codesign --force -s - theirs.app; codesign --verify --strict --verbose=2 theirs.app; spctl --assess --type execute -vvv theirs.app
+          diff CodifyMC.app/Contents/_CodeSignature/CodeResources theirs.app/Contents/_CodeSignature/CodeResources | head -60; codesign -dvvv theirs.app
+          echo "--- playing"
+          perl -e 'alarm 60; exec @ARGV' ./CodifyMC.app/Contents/MacOS/CodifyMC script home MacGuest "wait 8;tell;shot ../seen/one.raw;look 90 10;wait 1;shot ../seen/two.raw"; echo "game $?"
+          open CodifyMC.app; sleep 8; screencapture -x ../seen/window.png; pgrep -x CodifyMC && echo "still open"
+          cat ~/Library/Logs/DiagnosticReports/CodifyMC*.ips | head -c 9000
+          true
+      - name: Keep what was seen
+        if: always()
+        run: |
+          mkdir out && cd out && git init -q && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -R ../seen/. . && git add -A && git commit -qm "Seen on ${{ matrix.os }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/mac-seen-${{ matrix.os }}"
